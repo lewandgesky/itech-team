@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>itech · La salle en 3D</title>
+<meta name="description" content="Visite 3D de la salle de travail itech.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#dfe3e6;font-family:system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 10px calc(12px + env(safe-area-inset-bottom))}
+button{font:600 14px system-ui;border:0;border-radius:99px;padding:11px 15px;background:#fff;color:#1d1d1f;box-shadow:0 2px 8px #0002;cursor:pointer}
+button.on{background:#1d1d1f;color:#fff}
+#tip{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:4px 12px;border-radius:14px;background:#ffffffc9;text-align:center;font-size:13px;color:#333;pointer-events:none;transition:opacity .6s}
+#tip.vu{opacity:0}
+#tableau{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:none;overflow:hidden}
+#tableau[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+#tableau::backdrop{background:#141518f5}
+#tableau img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border:clamp(10px,2.4vmin,22px) solid #faf7f1;outline:clamp(5px,1vmin,9px) solid #111113;outline-offset:-1px;background:#faf7f1;touch-action:pan-y;user-select:none;-webkit-user-drag:none}
+#tableau.ecran img{border-color:#111113;border-width:clamp(6px,1vmin,12px);outline-width:0;border-radius:10px}
+#tableau nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
+#tableau p{color:#fff;font-size:15px;min-width:9.5em;text-align:center}
+#tableau button{min-width:44px;min-height:44px}
+button:focus-visible{outline:3px solid #e0a040;outline-offset:2px}
+/* écran d'accueil : visible tout de suite, pendant que la salle se prépare */
+#accueil{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:22px;background:#1f3a5f;color:#fff;transition:opacity .7s ease,visibility .7s}
+#accueil.fini{pointer-events:none;opacity:0;visibility:hidden}
+#accueil b{font-size:clamp(52px,14vw,88px);line-height:1;letter-spacing:-.03em;animation:souffle 2.4s ease-in-out infinite}
+#accueil i{display:block;width:min(240px,60vw);height:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}
+#accueil i::after{content:"";display:block;height:100%;border-radius:3px;background:#e2935f;transform-origin:left;transform:scaleX(var(--p,.04));transition:transform .35s ease-out}
+#accueil p{font-size:15px;color:#d5deec}
+@keyframes souffle{50%{transform:scale(1.035)}}
+@media(prefers-reduced-motion:reduce){#accueil b{animation:none}}
+</style>
+<link rel="preload" href="christelle.bin" as="fetch" crossorigin>
+<link rel="preload" href="lorinda.bin" as="fetch" crossorigin>
+<link rel="preload" href="doni.bin" as="fetch" crossorigin>
+<script defer src="lib/three.min.js"></script>
+<script defer src="maillage.js"></script>
+<script defer src="salle.js"></script>
+<script defer src="ecrans.js"></script>
+<script defer src="decor.js"></script>
+<script defer src="personnage.js"></script>
+<script defer src="demarrage.js"></script>
+</head>
+<body>
+<noscript>Cette visite 3D a besoin de JavaScript.</noscript>
+<div id="accueil" role="status"><b>itech</b><i></i><p>La salle se prépare</p></div>
+<div id="tip">Touchez un bureau, un tableau ou un écran · glissez pour tourner · pincez pour zoomer</div>
+<div id="bar">
+  <button class="on" data-v="0">Vue d'ensemble</button>
+  <button data-v="1">Bureau 1</button><button data-v="2">Bureau 2</button><button data-v="3">Bureau 3</button><button data-v="4">Bureau 4</button>
+</div>
+<dialog id="tableau" aria-label="Tableau agrandi">
+  <img alt="" draggable="false">
+  <nav><button data-pas="-1" aria-label="Tableau précédent">‹</button><p aria-live="polite"></p><button data-pas="1" aria-label="Tableau suivant">›</button><button data-fermer autofocus>Fermer</button></nav>
+</dialog>
+</body>
+</html>
