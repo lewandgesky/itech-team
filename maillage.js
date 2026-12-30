@@ -8,7 +8,7 @@ async function lireMaillage(url){
 function decoder(b){
   const n=new DataView(b.buffer,b.byteOffset).getUint32(0,true),D=JSON.parse(new TextDecoder().decode(b.subarray(4,4+n)));let o=4+n;
   const lire=N=>{const r=new Uint16Array(N);for(let i=0;i<N;i++)r[i]=b[o+i]|b[o+N+i]<<8;o+=2*N;return r},zz=x=>(x>>>1)^-(x&1);
-  if(D.tl){const N=D.tl.reduce((a,c)=>a+c,0),T=lire(N);let k=0;D.tresses=D.tl.map(L=>{const f=new Int16Array(L);for(let i=0;i<L;i++)f[i]=(i>2?f[i-3]:0)+zz(T[k++]);return f})}
+  if(D.tl){const N=D.tl.reduce((a,c)=>a+c,0),forme=()=>{const T=lire(N);let k=0;return D.tl.map(L=>{const f=new Int16Array(L);for(let i=0;i<L;i++)f[i]=(i>2?f[i-3]:0)+zz(T[k++]);return f})};D.tresses=forme();D.tressesDebout=forme()}
   for(const m of D.m){const I=lire(m.i);let haut=0;for(let i=0;i<m.i;i++){const c=I[i];I[i]=haut-c;if(!c)haut++}
     const P=new Int16Array(m.v*3),R=lire(m.v*3),U=m.t&&new Uint16Array(m.v*2),S=m.t&&lire(m.v*2),V=m.v;
     let bits=12;while(1<<bits<m.i*2)bits++;const M=(1<<bits)-1,cle=new Uint32Array(M+1),val=new Uint16Array(M+1); // table des arêtes déjà vues
@@ -19,5 +19,7 @@ function decoder(b){
     const arete=(x,y,z)=>{const k=(x*65536+y+1)>>>0,h=place(k);cle[h]=k;val[h]=z};let vus=0;
     for(let i=0;i<m.i;i+=3){const x=I[i],y=I[i+1],z=I[i+2];sommet(y,z,x,vus);sommet(z,x,y,vus);sommet(x,y,z,vus);vus=Math.max(vus,x+1,y+1,z+1);arete(x,y,z);arete(y,z,x);arete(z,x,y)}
     if(m.q>1)for(let i=0;i<P.length;i++)P[i]*=m.q;
-    D[m.n]={p:P,i:I,t:U,mi:m.mi,mp:m.mp}}
+    // peau : au plus quatre articulations par sommet
+    const J=new Uint8Array(V*4),W=new Uint8Array(V*4),B=m.b,q=new Uint8Array(B.length);for(let v=0;v<V;v++){let reste=255,c=0;for(let j=1;j<B.length;j++){q[j]+=b[o+(j-1)*V+v];if(q[j]&&c<4){J[v*4+c]=B[j];W[v*4+c++]=q[j];reste-=q[j]}}if(reste>0&&c<4){J[v*4+c]=B[0];W[v*4+c]=reste}}o+=(B.length-1)*V;
+    D[m.n]={p:P,i:I,t:U,mi:m.mi,mp:m.mp,os:J,poids:W}}
   return D}

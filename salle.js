@@ -89,7 +89,7 @@ const logo=add(scene,new THREE.PlaneGeometry(2.9,2.9),mat(0xffffff,{map:logoTex,
 logo.rotation.x=-Math.PI/2;logo.castShadow=false;
 
 function chair(p,x,z,b=0){ // b : de combien l'assise est abaissée
-  const c=new THREE.Group();c.position.set(x,0,z);p.add(c);
+  const c=new THREE.Group();c.position.set(x,0,z);p.add(c);c.userData.z0=z;p.userData.fauteuil=c;
   for(let i=0;i<5;i++){const a=i*Math.PI*.4;box(c,.06,.04,.32,black,Math.sin(a)*.16,.09,Math.cos(a)*.16,a);add(c,new THREE.SphereGeometry(.045,10,8),black,Math.sin(a)*.31,.045,Math.cos(a)*.31)}
   cyl(c,.035,.035,.36-b,dark,0,.28-b/2,0);box(c,.5,.09,.48,black,0,.49-b,0);
   const net=tex(64,64,g=>{g.fillStyle='#26262a';g.fillRect(0,0,64,64);g.fillStyle='#4a4a50';for(let y=0;y<64;y+=6)g.fillRect(0,y,64,2)});
@@ -137,7 +137,9 @@ function desk(n){
   for(const x of[-.72,-.38])box(d,.015,.06,.24,black,x,.795,.55);
   box(d,.15,.02,.11,white,-.48,.79,.54);box(d,.08,.1,.08,black,-.65,.82,.6);
   for(let i=0;i<3;i++){const p=cyl(d,.005,.005,.14,[silver,black,mat(0xc0392b)][i],-.67+i*.022,.89,.6);p.rotation.z=(i-1)*.18}
+  if(n<4)d.userData.assis=true;
   if(n===1)chair(d,-.1,-.2);else if(n<4)chair(d,-.1,-.16,.07);else chair(d,-.1,-.32); // aux bureaux 1 à 3, le fauteuil est occupé
+  if(n<4)d.userData.fauteuil.userData.mobile=true; // il recule quand la personne se lève
   plaque(d,plaques[n-1]);
   const zone=box(d,1.9,1.25,1.7,dark,0,.625,.05);zone.visible=false;d.userData.zone=zone; // zone de clic, invisible
   return d;
@@ -192,5 +194,5 @@ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.cl
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p){cv.style.cursor=viser(e)?'pointer':'grab';return}if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>8)tap=null;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zoom=clampZoom(zoom*pinch/d);pinch=d}
   else{theta-=dx*.006;phi=Math.max(.15,Math.min(1.35,phi-dy*.005))}};
-cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(tap&&e.type==='pointerup'){const c=viser(e);if(c&&c.tableau)agrandir(c.tableau);else if(c)show(c.bureau)}tap=null};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0;if(tap&&e.type==='pointerup'){const c=viser(e);if(c&&c.tableau)agrandir(c.tableau);else if(c&&c.bureau===view&&window.Vie)Vie.saluer(view);else if(c)show(c.bureau)}tap=null};
 cv.onwheel=e=>{zoom=clampZoom(zoom*(e.deltaY>0?1.08:.93))};

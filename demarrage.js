@@ -11,15 +11,15 @@ const respire=()=>new Promise(r=>setTimeout(r)),attends=ms=>new Promise(r=>setTi
 let faites=0;const total=5+Object.values(CADRES).reduce((n,c)=>n+c.titres.length,0),etape=()=>barre.style.setProperty('--p',Math.min(1,++faites/total));
 const image=async src=>{const im=new Image();im.src=src;await im.decode();return im};
 // une étape lourde à la fois
-let file=Promise.resolve();const tour=f=>file=file.then(respire).then(f);
+let file=Promise.resolve();const tour=f=>file=file.catch(()=>{}).then(respire).then(f);
 const sansBloquer=p=>p.catch(e=>console.warn('Élément non chargé :',e)); // une image ou une personne absente n'empêche pas la visite
 const aEnvoyer=new Set();
 
 async function asseoir(n,nom){
-  const style=STYLES[nom],[D,visage]=await Promise.all([lireMaillage(nom+'.bin'),style.masque?null:image(`visage-${nom}.webp`)]);D.visage=visage;
+  const style=STYLES[nom],[D,visage]=await Promise.all([lireMaillage(nom+'.bin?v=2'),style.masque?null:image(`visage-${nom}.webp`)]);D.visage=visage;
   await tour(()=>{const p=creerPersonnage(D,style);
     p.traverse(o=>{const m=o.material;if(m&&m.map&&m.map.image)renderer.initTexture(m.map)});
-    persos.push(p);desks[n-1].add(p);renderer.shadowMap.needsUpdate=true});etape()}
+    persos.push(p);Vie.accueillir(p,n,nom);renderer.shadowMap.needsUpdate=true});etape()}
 async function accrocher(b,k,titre,net){
   const im=await image(`cadre-${b}-${k+1}.webp`);
   await tour(()=>{const i=(b-1)*3+k,t=new THREE.Texture(im);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.minFilter=THREE.LinearFilter;t.needsUpdate=true;renderer.initTexture(t);
@@ -31,15 +31,15 @@ const monde=Promise.all([
   ...Object.entries(CADRES).flatMap(([b,c])=>c.titres.map((t,k)=>sansBloquer(accrocher(+b,k,t,c.net))))]);
 
 // ---------- affichage : la résolution baisse seule si l'appareil peine, et la salle au repos ménage la batterie ----------
-let premier=true,avant=0,somme=0,images_=0,pair=false,actif=0,densite=Math.min(devicePixelRatio,2);
+let ecoule=0,premier=true,avant=0,somme=0,images_=0,pair=false,actif=0,densite=Math.min(devicePixelRatio,2);
 const minimum=Math.min(1,densite);for(const e of['pointerdown','pointermove','wheel','keydown'])addEventListener(e,()=>actif=performance.now(),{passive:true});
 function loop(t){requestAnimationFrame(loop);const dt=t-avant;avant=t;
   if(vue.open||document.hidden){somme=images_=0;return}
-  const[p,c]=goal(),bouge=premier||cur.distanceToSquared(p)>1e-6||t-actif<400;
+  const[p,c]=goal(),bouge=premier||Vie.bouge()||cur.distanceToSquared(p)>1e-6||t-actif<400;
   if(bouge&&dt<250){somme+=dt;if(++images_===30){const m=somme/30;somme=images_=0;if(m>26&&densite>minimum){densite=Math.max(minimum,densite-.25);renderer.setPixelRatio(densite)}}}
-  if(!bouge&&(pair=!pair))return;
+  ecoule+=dt;if(!bouge&&(pair=!pair))return;
   const k=premier?1:1-Math.pow(.9,Math.min(dt,100)/16.7);premier=false; // même vitesse de caméra sur tous les écrans
-  cur.lerp(p,k);look.lerp(c,k);camera.position.copy(cur);camera.lookAt(look);for(const o of persos)o.userData.vivre(t/1000,camera);renderer.render(scene,camera)}
+  cur.lerp(p,k);look.lerp(c,k);camera.position.copy(cur);camera.lookAt(look);Vie.avancer(ecoule/1000,camera);ecoule=0;for(const o of persos)if(o.visible)o.userData.vivre(t/1000,camera);renderer.render(scene,camera)}
 
 (async()=>{
   etape();await respire();

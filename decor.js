@@ -26,7 +26,7 @@ function moniteur(d,n){
 
 // ---------- petits objets ----------
 function lampe(p,x,z,ry,c){const l=pose(p,x,.76,z,ry);cyl(l,.065,.07,.016,c,0,.008,0);const a=cyl(l,.007,.007,.36,laiton,-.035,.19,0);a.rotation.z=.2;const b=cyl(l,.007,.007,.26,laiton,.045,.42,0);b.rotation.z=-1.05;cyl(l,.022,.062,.085,c,.165,.455,0).rotation.z=.2;const o=add(l,new THREE.CircleGeometry(.055,20),lueur,.156,.4125,0);o.rotation.set(Math.PI/2,.2,0);o.castShadow=false}
-function tasse(p,x,y,z,c){const t=pose(p,x,y,z,.7);cyl(t,.036,.029,.085,c,0,.0425,0);cyl(t,.031,.031,.002,terreau,0,.0855,0);add(t,new THREE.TorusGeometry(.021,.0055,8,16),c,.043,.045,0)}
+function tasse(p,x,y,z,c){const t=pose(p,x,y,z,.7);cyl(t,.036,.029,.085,c,0,.0425,0);cyl(t,.031,.031,.002,terreau,0,.0855,0);add(t,new THREE.TorusGeometry(.021,.0055,8,16),c,.043,.045,0);return t}
 function pot(p,x,y,z,s,c){const t=pose(p,x,y,z);t.scale.setScalar(s);cyl(t,.05,.038,.07,c,0,.035,0);cyl(t,.045,.045,.004,terreau,0,.07,0);for(let i=0;i<14;i++){const f=add(t,new THREE.ConeGeometry(.013,.085,5),i%3?vert:sauge,0,.1,0),a=i*2.4,b=.25+.75*(i/14);f.position.set(Math.cos(a)*b*.034,.105-b*.018,Math.sin(a)*b*.034);f.rotation.set(Math.sin(a)*b*.95,0,-Math.cos(a)*b*.95)}}
 function livres(p,x,y,z,n,k=0){let q=x;const C=[bleu,cuivre,creme,sauge,graphite,laiton];for(let i=0;i<n;i++){const e=.024+((i*7+k)%4)*.008,h=.2+((i*5+k)%4)*.022;const b=box(p,e,h,.16,C[(i*5+k)%6],q+e/2,y+h/2,z);if(i===n-1){b.rotation.z=-.16;b.position.x+=.018}q+=e+.003}return q}
 function classeurs(p,x,y,z,n,C){for(let i=0;i<n;i++){box(p,.062,.28,.24,C[i%C.length],x+i*.066,y+.14,z);box(p,.04,.08,.002,white,x+i*.066,y+.19,z+.1212)}}
@@ -38,7 +38,8 @@ function globe(p,x,y,z,r){const g=pose(p,x,y,z,.6);cyl(g,r*.55,r*.62,.014,chene,
 desks.forEach((d,i)=>{const n=i+1;moniteur(d,n);
   lampe(d,.78,-.05,n===4?1.6:2.5,[graphite,cuivre,bleu,sauge][i]);cahier(d,.62,-.38,.25,[cuivre,sauge,bleu,graphite][i]);
   const c=cyl(d,.13,.1,.3,graphite,-1.12,.15,.35);c.material=[graphite,sauge,bleu,creme][i];cyl(d,.12,.12,.006,black,-1.12,.301,.35);
-  tasse(d,-.52,.76,.22,[bleu,creme,cuivre,creme][i]);pot(d,-.76,.76,.2,1.15,[creme,cuivre,creme,bleu][i])});
+  {const t=tasse(d,...(n<4?[-.44,.76,.19]:[-.52,.76,.22]),[bleu,creme,cuivre,creme][i]);if(n<4){t.userData.mobile=true;t.userData.ici=t.position.clone();d.userData.tasse=t}} /* la tasse des bureaux occupés part au café */
+  pot(d,-.76,.76,.2,1.15,[creme,cuivre,creme,bleu][i])});
 // Mr Doni : casque audio
 {const g=pose(desks[0],.72,.76,.62,.5);const a=add(g,new THREE.TorusGeometry(.075,.009,8,24,Math.PI),graphite,0,.045,0);a.rotation.x=-.25;for(const s of[-1,1]){const o=cyl(g,.036,.036,.03,black,s*.075,.036,0);o.rotation.z=Math.PI/2;const u=cyl(g,.02,.02,.034,cuivre,s*.077,.036,0);u.rotation.z=Math.PI/2}}
 // Christelle : nuancier en éventail
@@ -60,7 +61,7 @@ function etagere(g,x){const b=pose(g,x,0,Z);for(const y of[.06,.44,.82])box(b,1.
  const b=buffet(g,2.35),v=pose(b,-.42,0,0);const p=[[.03,0],[.075,.03],[.085,.11],[.05,.2],[.03,.25],[.038,.28]].map(a=>new THREE.Vector2(...a));add(v,new THREE.LatheGeometry(p,24),mat(0xd98c5f,{side:THREE.DoubleSide}),0,0,0);for(let i=0;i<9;i++){const a=i*2.4,k=cyl(v,.0025,.0025,.34,sauge,Math.cos(a)*.04,.42,Math.sin(a)*.04);k.rotation.set(Math.sin(a)*.25,0,-Math.cos(a)*.25);add(v,new THREE.SphereGeometry(.024,8,6),i%2?creme:laiton,Math.cos(a)*.083,.585,Math.sin(a)*.083).scale.y=1.6}
  livres(b,.05,0,0,6,4);const o=pose(b,.52,0,0);add(o,new THREE.TorusGeometry(.09,.022,12,36),creme,0,.112,0);box(o,.12,.012,.08,chene,0,.006,0)}
 // mur 3, international : café et bibliothèque
-{const g=M(2),b=buffet(g,-2.35);const c=pose(b,-.42,0,0);box(c,.24,.34,.28,graphite,0,.17,-.02);box(c,.2,.07,.12,alu,0,.29,.14);box(c,.2,.012,.13,alu,0,.02,.15);cyl(c,.012,.012,.05,black,0,.235,.15);tasse(c,0,.026,.15,white);box(c,.05,.02,.004,lueur,0,.3,.201);
+{const g=M(2),b=buffet(g,-2.35);const c=pose(b,-.42,.146,0);box(c,.26,.146,.36,chene,0,-.073,.02);box(c,.1,.012,.014,laiton,0,-.05,.206);box(c,.24,.34,.28,graphite,0,.17,-.02);box(c,.2,.07,.12,alu,0,.29,.14);box(c,.2,.012,.13,alu,0,.02,.15);cyl(c,.012,.012,.05,black,0,.235,.15);box(c,.05,.02,.004,lueur,0,.3,.201);
  for(let k=0;k<3;k++)tasse(b,-.12+k*.11,0,.06*(k%2),[creme,cuivre,bleu][k]);const j=cyl(b,.055,.055,.17,mat(0x6b4630),.3,.085,0);cyl(b,.058,.058,.02,chene,.3,.18,0);pot(b,.58,0,0,2.1,cuivre);
  const e=etagere(g,2.35);livres(e,-.68,.075,0,9,5);classeurs(e,.1,.075,0,8,[bleu,bleu,creme]);livres(e,.06,.455,0,8,1);box(e,.3,.22,.26,cuivre,-.4,.565,0);globe(e,-.4,.834,0,.14);livres(e,.2,.834,0,6,2)}
 // mur 4, administration et finances : dossiers, imprimante
@@ -93,7 +94,7 @@ const heures=()=>horloges.forEach(f=>f());heures();setInterval(heures,20000);
 
 // ---------- fusion : une seule géométrie par matière, pour rester fluide ----------
 function fusionner(racine){racine.updateMatrixWorld(true);const inv=racine.matrixWorld.clone().invert(),lots=new Map(),m4=new THREE.Matrix4();
-  (function lire(o){if(o.userData.vivre)return;if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.material.transparent){const k=o.material.uuid+o.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(o)}o.children.forEach(lire)})(racine);
+  (function lire(o){if(o.userData.mobile)return;if(o.isMesh&&o.visible&&!o.isInstancedMesh&&!o.material.transparent){const k=o.material.uuid+o.castShadow;lots.has(k)||lots.set(k,[]);lots.get(k).push(o)}o.children.forEach(lire)})(racine);
   for(const l of lots.values()){if(l.length<2)continue;const parts=l.map(o=>{const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();return g.applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld))}),g=new THREE.BufferGeometry();
     for(const[n,t]of[['position',3],['normal',3],['uv',2]]){const a=new Float32Array(parts.reduce((s,p)=>s+p.attributes[n].array.length,0));let i=0;for(const p of parts){a.set(p.attributes[n].array,i);i+=p.attributes[n].array.length}g.setAttribute(n,new THREE.BufferAttribute(a,t))}
     const u=new THREE.Mesh(g,l[0].material);u.castShadow=l[0].castShadow;u.receiveShadow=true;l.forEach(o=>{[...o.children].forEach(e=>racine.attach(e));o.parent.remove(o)});racine.add(u)}}
